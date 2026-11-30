@@ -97,10 +97,16 @@ def main():
 
     end = date.today() - timedelta(days=1)
     win_start = end - timedelta(days=DAYS - 1)
-    # 先用 overview 趋势定位「数据实际起点」，避免对空数据日发请求
-    ov = call(base("overview", "partner", win_start.isoformat(), end.isoformat()), tok)
-    tr = [x.get("date") for x in (ov.get("trend") or []) if x.get("period") == "current" and x.get("date")]
-    data_start = date.fromisoformat(min(tr)) if tr else win_start
+    # 先用 overview 趋势定位「数据实际起点」，避免对空数据日发请求；
+    # overview 接口对长区间查询可能持续 500（服务端问题），此时降级为完整窗口逐日拉取
+    data_start = win_start
+    try:
+        ov = call(base("overview", "partner", win_start.isoformat(), end.isoformat()), tok)
+        tr = [x.get("date") for x in (ov.get("trend") or []) if x.get("period") == "current" and x.get("date")]
+        if tr:
+            data_start = date.fromisoformat(min(tr))
+    except Exception as e:
+        print(f"⚠️ overview 长区间不可用，按完整 {DAYS} 天窗口拉取（单日接口不受影响）: {e}")
     start = max(win_start, data_start)
     dates = [(start + timedelta(days=i)).isoformat() for i in range((end - start).days + 1)]
     print(f"数据起点 {data_start} · 实际拉取 {dates[0]} ~ {dates[-1]}（{len(dates)} 天）")
