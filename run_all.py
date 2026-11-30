@@ -56,7 +56,7 @@ def main():
     run("fetch_cat_platform.py")
     run("fetch_erp_periods.py")
     run("fetch_erp_channel.py")
-    run("fetch_erp_daily.py")
+    run_soft("fetch_erp_daily.py")     # 自定义日期区间立方，失败沿用仓库已有版本，不拖死整轮建板
     run("fetch_recent.py")
     # 新鲜度闸门：街顺快照必须是今天，否则不建板/不发布（防止旧库存被当成最新推出去）
     js_chk = json.load(open(os.path.join(DIR, "jieshun.json"), encoding="utf-8"))
