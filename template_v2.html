@@ -190,7 +190,7 @@ body.locked > .wrap{display:none}
   <button class="tab" data-tab="turnover">库存周转</button>
   <button class="tab" data-tab="restock">补货决策<span class="n" id="tabRst"></span></button>
   <button class="tab" data-tab="category">品类分析</button>
-  <button class="tab" data-tab="perf">11月绩效</button>
+  <button class="tab" data-tab="perf">12月绩效</button>
   <button class="tab" data-tab="cwhub">中心仓</button>
 </div>
 
@@ -361,7 +361,7 @@ body.locked > .wrap{display:none}
   <div class="hint" id="catFoot"></div>
 </div>
 
-<!-- 11月绩效 -->
+<!-- 12月绩效 -->
 <div id="tab-perf" style="display:none">
   <div class="kpirow" id="perfCards"></div>
   <div class="section">
@@ -373,7 +373,7 @@ body.locked > .wrap{display:none}
       <table id="perfTable"><thead><tr>
         <th>平台</th><th class="r">日均订单</th><th class="r">月订单目标</th>
         <th class="r">日均交易额</th><th class="r">月交易额目标</th>
-        <th class="r">11月订单数</th><th class="r">11月交易额</th>
+        <th class="r">12月订单数</th><th class="r">12月交易额</th>
         <th class="r">订单进度</th><th class="r">交易额进度</th><th class="r">时间进度</th>
         <th class="r">应达</th><th class="r">差距</th>
         <th class="r">预计月底订单</th><th class="r">预计月底交易额</th>
@@ -1312,14 +1312,14 @@ function renderCategory(){
     : `<b>${catPlat}口径：</b>街顺商品分析（${p.range.from}~${p.range.to}），已剔除赠品/打包袋。合计 <b>${fmt(tot)}</b> 件 / ${money(totGmv)}。库存为实时快照、无法按平台拆分。`;
 }
 
-/* ---------- 11月绩效 ---------- */
+/* ---------- 12月绩效 ---------- */
 const TGT = {
-  "淘宝闪购": {label:"淘宝闪购", dO:20, mO:600,  dG:2000, mG:60000},
-  "京东":     {label:"京东秒杀", dO:24, mO:720,  dG:2400, mG:72000},
-  "美团":     {label:"美团闪购", dO:66, mO:1980, dG:6600, mG:198000},
+  "淘宝闪购": {label:"淘宝闪购", dO:20, mO:620,  dG:2000, mG:62000},
+  "京东":     {label:"京东秒杀", dO:23, mO:713,  dG:2300, mG:71300},
+  "美团":     {label:"美团闪购", dO:67, mO:2077, dG:6700, mG:207700},
 };
 const PCOLOR = {"淘宝闪购":"#ff5000", "京东":"#c0392b", "美团":"#ff8a00"};
-const MDAYS = 30;                       // 目标口径：日均 × 30 = 月目标
+const MDAYS = 31;                       // 目标口径：日均 × 31 = 月目标（12月31天）
 function perfCfg(){ return D.perf || {}; }
 function perfRows(){
   const PF = perfCfg(), days = PF.days || 0;
@@ -1356,7 +1356,7 @@ function barHTML(p, timeP){
 function renderPerf(){
   const PF = perfCfg(), rows = perfRows();
   const days = PF.days || 0, timeP = days/MDAYS;
-  $("#perfRange").textContent = PF.from ? `${PF.from} ~ ${PF.to}（${days} 天 · 目标为 11 月固定值）` : "暂无绩效数据";
+  $("#perfRange").textContent = PF.from ? `${PF.from} ~ ${PF.to}（${days} 天 · 目标为 12 月固定值）` : "暂无绩效数据";
   if(!PF.from){
     $("#perfCards").innerHTML = '<div class="kpi"><div class="lab">暂无绩效数据</div></div>';
     return;
@@ -1368,8 +1368,8 @@ function renderPerf(){
   const fG = rows.reduce((s,r)=>s+r.fGmv,0), fO = rows.reduce((s,r)=>s+r.fOrders,0);
   const dTgt = Object.values(TGT).reduce((s,t)=>s+t.dO,0);
   const cards = [
-    {lab:"11月订单目标", val:fmt(mO)+" 单", foot:`已完成 ${fmt(aO)} 单 · 进度 ${pct(aO,mO).toFixed(1)}% (时间进度 ${(timeP*100).toFixed(1)}%)`, cls:"", },
-    {lab:"11月交易额目标", val:money(mG), foot:`已完成 ${money(aG)} · 进度 ${pct(aG,mG).toFixed(1)}%`, cls:""},
+    {lab:"12月订单目标", val:fmt(mO)+" 单", foot:`已完成 ${fmt(aO)} 单 · 进度 ${pct(aO,mO).toFixed(1)}% (时间进度 ${(timeP*100).toFixed(1)}%)`, cls:"", },
+    {lab:"12月交易额目标", val:money(mG), foot:`已完成 ${money(aG)} · 进度 ${pct(aG,mG).toFixed(1)}%`, cls:""},
     {lab:"剩余时间", val:`${Math.max(MDAYS-days,0)} 天`, foot:`已过 ${days}/${MDAYS} 天 · 剩余需日均 ${fmt(Math.max((mO-aO)/Math.max(MDAYS-days,1),0))} 单 / ${money(Math.max((mG-aG)/Math.max(MDAYS-days,1),0))}`, cls:"blue"},
     {lab:"预计月底完成率", val:(pct(fO,mO)).toFixed(1)+"%" + " / " + (pct(fG,mG)).toFixed(1)+"%", foot:`预计订单 ${fmt(fO)} 单 · 交易额 ${money(fG)}`, cls: Math.min(pct(fO,mO),pct(fG,mG))>=100?"green":"red"},
   ];
@@ -1476,8 +1476,8 @@ function renderPerf(){
     </tr>`;
   }).join("");
 
-  $("#perfFoot").innerHTML = `<b>目标口径：</b>11 月固定目标（日均订单 × 30 = 月订单目标，日均交易额 × 30 = 月交易额目标）。<b>实际数据：</b>街顺平台接口 <code>platformSaleData</code>，取「有效订单数」与「交易额」，云南 + 广西 17 店合计，统计区间 <b>${PF.from} ~ ${PF.to}</b>（${days} 个完整日，不含今日）。<br>
-  <b>时间进度</b> = 已过天数 ÷ 30 = <b>${(timeP*100).toFixed(1)}%</b>；<b>按进度应达</b> = 月目标 × 已过天数 ÷ 30；<b>差距</b> = 已完成 − 应达（正数为领先）；<b>预计月底完成率</b> = 当前日均 × 30 ÷ 月目标（按当前速度线性外推）；<b>剩余日均需达成</b> = (月目标 − 已完成) ÷ 剩余天数；进度条上的<b>竖线</b>即时间进度位置，柱子在竖线右侧为跑赢时间进度。`;
+  $("#perfFoot").innerHTML = `<b>目标口径：</b>12 月固定目标（日均订单 × 31 = 月订单目标，日均交易额 × 31 = 月交易额目标）。<b>实际数据：</b>街顺平台接口 <code>platformSaleData</code>，取「有效订单数」与「交易额」，云南 + 广西 17 店合计，统计区间 <b>${PF.from} ~ ${PF.to}</b>（${days} 个完整日，不含今日）。<br>
+  <b>时间进度</b> = 已过天数 ÷ 31 = <b>${(timeP*100).toFixed(1)}%</b>；<b>按进度应达</b> = 月目标 × 已过天数 ÷ 31；<b>差距</b> = 已完成 − 应达（正数为领先）；<b>预计月底完成率</b> = 当前日均 × 31 ÷ 月目标（按当前速度线性外推）；<b>剩余日均需达成</b> = (月目标 − 已完成) ÷ 剩余天数；进度条上的<b>竖线</b>即时间进度位置，柱子在竖线右侧为跑赢时间进度。`;
 }
 
 /* ---------- 导出 ---------- */
@@ -1559,7 +1559,7 @@ function exportCSV(kind){
   const stamp = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
   const catTag = kind==="cat" && catPlat!=="全部" ? `品类-${catPlat}` :
                  (kind==="mov" && movPlat!=="全部" ? `动销-${movPlat}` : null);
-  const name = `出其不意经营看板_${kind==="perf"?"11月绩效":kind==="cw"?"中心仓":catTag||p.label}_${stamp}.csv`;
+  const name = `出其不意经营看板_${kind==="perf"?"12月绩效":kind==="cw"?"中心仓":catTag||p.label}_${stamp}.csv`;
   const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = name; a.click();
