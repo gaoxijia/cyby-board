@@ -1356,6 +1356,13 @@ function barHTML(p, timeP){
 function renderPerf(){
   const PF = perfCfg(), rows = perfRows();
   const days = PF.days || 0, timeP = days/MDAYS;
+  const curMonth = new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0");
+  if (PF.month && PF.month !== curMonth) {
+    $("#perfRange").textContent = `当前绩效数据是 ${PF.month} 月的（跨月首日，本月尚无完整日），${curMonth.slice(5)} 月数据从 2 日起出数`;
+    $("#perfCards").innerHTML = `<div class="kpi"><div class="lab">暂无 ${curMonth.slice(5)} 月绩效数据</div><div class="foot">绩效口径 = 当月完整日；跨月首日无本月数据，次日起自动更新</div></div>`;
+    $("#perfTable tbody").innerHTML = "";
+    return;
+  }
   $("#perfRange").textContent = PF.from ? `${PF.from} ~ ${PF.to}（${days} 天 · 目标为 12 月固定值）` : "暂无绩效数据";
   if(!PF.from){
     $("#perfCards").innerHTML = '<div class="kpi"><div class="lab">暂无绩效数据</div></div>';
