@@ -169,6 +169,11 @@ if os.path.exists(sch_path):
 
 # 推广费 / 费率比（三平台广告后台，本地浏览器采集后入库；云端只读不采）
 # 美团、淘闪接口有登录态+风控限制，无法在 GitHub 云端调用；京东可云端刷新后覆盖
+# 邀约好评绩效（飞书好评登记表，本地采集后入库；云端只读不采）
+yp_path = os.path.join(OUT, "yueping.json")
+if os.path.exists(yp_path):
+    payload["yueping"] = json.load(open(yp_path, encoding="utf-8"))
+
 ad_path = os.path.join(OUT, "ad_spend.json")
 if os.path.exists(ad_path):
     payload["ad"] = json.load(open(ad_path, encoding="utf-8"))
@@ -211,6 +216,9 @@ if "catpf" in payload:
     print(f"   品类×平台 {cf['from']} ~ {cf['to']} · " +
           " | ".join(f"{k} {v['qty']}件" for k, v in cf["plats"].items() if v["qty"]) +
           f" · 剔除赠品/打包袋 {cf['excluded']['qty']}件")
+if "yueping" in payload:
+    print(f"   邀约好评 {payload['yueping'].get('month')} · {payload['yueping'].get('person')} {payload['yueping'].get('count')}/{payload['yueping'].get('target')} 个")
+
 if "ad" in payload:
     ad = payload["ad"]
     print(f"   推广费 {str(ad.get('generated_at'))[:16]} · " +
