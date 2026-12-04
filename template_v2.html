@@ -1382,6 +1382,33 @@ function renderPerf(){
   ];
   $("#perfCards").innerHTML = cards.map(c=>`<div class="kpi ${c.cls}"><div class="lab">${c.lab}</div><div class="val">${c.val}</div><div class="foot">${c.foot}</div></div>`).join("");
 
+  /* 邀约好评行（飞书好评登记表，本地采集 yueping.json） */
+  const YP = (typeof D !== "undefined" && D.yueping) ? D.yueping : null;
+  let ypRow = "";
+  if (YP && YP.count != null) {
+    const yTgt = YP.target || 120, yN = YP.count || 0;
+    const yProg = pct(yN, yTgt);
+    const yDue = yTgt * days / MDAYS;
+    const yFin = days ? yN / days * MDAYS : 0;
+    const yNeed = Math.max(Math.round((yTgt - yN) / Math.max(MDAYS - days, 1)), 0);
+    const ySt = yN >= yTgt ? {cls:"ok",txt:"已达成"} : yProg >= timeP ? {cls:"",txt:"正常"} : {cls:"bad",txt:"落后"};
+    ypRow = `<tr style="background:#f2f6f0">
+      <td>邀约好评·${YP.person || "杨映娇"}</td>
+      <td class="r num muted">${days ? (yN/days).toFixed(1) : "—"}</td>
+      <td class="r num">${yTgt} 个</td>
+      <td class="r num muted">—</td><td class="r num muted">—</td>
+      <td class="r num"><b>${fmt(yN)}</b><div class="muted" style="font-size:11px">个邀评</div></td>
+      <td class="r num muted">—</td>
+      <td class="r num ${yProg>=timeP?"":"bad"}">${yProg.toFixed(1)}%${barHTML(yProg,timeP)}</td>
+      <td class="r num muted">—</td><td class="r num muted">${(timeP*100).toFixed(1)}%</td>
+      <td class="r num muted">${Math.round(yDue)} 个</td>
+      <td class="r num ${yN-yDue>=0?"ok":"bad"}">${yN-yDue>=0?"+":""}${Math.round(yN-yDue)} 个</td>
+      <td class="r num">${fmt(Math.round(yFin))}</td><td class="r num muted">—</td>
+      <td class="r num">${yNeed} 个</td>
+      <td><span class="lvl ${ySt.cls}">${ySt.txt}</span></td>
+    </tr>`;
+  }
+
   /* 主表 */
   $("#perfTable tbody").innerHTML = rows.map(r=>{
     const st = perfState(r);
@@ -1412,7 +1439,7 @@ function renderPerf(){
       <td class="r num">${(timeP*100).toFixed(1)}%</td>
       <td class="r num muted">${Math.round(mO*days/MDAYS)} 单<br><span style="font-size:11px">${money(mG*days/MDAYS)}</span></td>
       <td class="r num ${aO-mO*days/MDAYS>=0?"ok":"bad"}">${aO-mO*days/MDAYS>=0?"+":""}${Math.round(aO-mO*days/MDAYS)} 单<br><span style="font-size:11px">${aG-mG*days/MDAYS>=0?"+":"−"}${money(Math.abs(aG-mG*days/MDAYS))}</span></td>
-      <td class="r num">${fmt(fO)}</td><td class="r num">${money(fG)}</td><td class="r num">—</td><td>—</td></tr>`;
+      <td class="r num">${fmt(fO)}</td><td class="r num">${money(fG)}</td><td class="r num">—</td><td>—</td></tr>` + ypRow;
 
   /* 每日订单：堆叠柱 + 日目标线 */
   const dates = PF.dates || [], n = dates.length || 1;
@@ -1483,7 +1510,7 @@ function renderPerf(){
     </tr>`;
   }).join("");
 
-  $("#perfFoot").innerHTML = `<b>目标口径：</b>12 月固定目标（日均订单 × 31 = 月订单目标，日均交易额 × 31 = 月交易额目标）。<b>实际数据：</b>街顺平台接口 <code>platformSaleData</code>，取「有效订单数」与「交易额」，云南 + 广西 17 店合计，统计区间 <b>${PF.from} ~ ${PF.to}</b>（${days} 个完整日，不含今日）。<br>
+  $("#perfFoot").innerHTML = `<b>目标口径：</b>12 月固定目标（日均订单 × 31 = 月订单目标，日均交易额 × 31 = 月交易额目标）。<b>实际数据：</b>街顺平台接口 <code>platformSaleData</code>，取「有效订单数」与「交易额」，云南 + 广西 17 店合计，统计区间 <b>${PF.from} ~ ${PF.to}</b>（${days} 个完整日，不含今日）。<br>${YP ? `<br><b>邀约好评：</b>月目标 ${YP.target || 120} 个（${YP.person || "杨映娇"}），数据源飞书「云南门店好评登记」表（邀评人员 = ${YP.person || "杨映娇"}，时间 ${YP.from || "12-01"} ~ ${YP.to || "12-31"}），采集于 ${((YP.generated_at||"").slice(0,16)||"—").replace("T"," ")}。` : ""}
   <b>时间进度</b> = 已过天数 ÷ 31 = <b>${(timeP*100).toFixed(1)}%</b>；<b>按进度应达</b> = 月目标 × 已过天数 ÷ 31；<b>差距</b> = 已完成 − 应达（正数为领先）；<b>预计月底完成率</b> = 当前日均 × 31 ÷ 月目标（按当前速度线性外推）；<b>剩余日均需达成</b> = (月目标 − 已完成) ÷ 剩余天数；进度条上的<b>竖线</b>即时间进度位置，柱子在竖线右侧为跑赢时间进度。`;
 }
 
